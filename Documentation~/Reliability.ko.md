@@ -52,6 +52,8 @@ SWPlayerPrefs.Save();
 | iOS | `SW_ICLOUD_ENABLE` | 아래 네이티브 함수 구현, iCloud 권한과 동기화 설정 |
 | 편집기 또는 연동 비활성 | 별도 심볼 없음 | 슬롯별 로컬 PlayerPrefs 대체 저장 |
 
+Google Play Games는 `Init`이 앱을 켤 때 자동 로그인을 시도합니다. 자동 로그인이 실패하면 플레이어가 누른 버튼에서 `SignIn`으로 로그인 창을 띄워 다시 시도합니다. 로그인 상태가 바뀌면 `AuthenticationChanged`가 알리고, 그 뒤 `SWSaveDataManager.LoadAll`을 다시 부르면 클라우드와 다시 맞춥니다.
+
 iCloud 네이티브 함수 `_GetiCloudData`, `_SetiCloudData`, `_ForceSynciCloudData`의 구현은 이 패키지에 포함되어 있지 않습니다. 기존 iCloud 연결을 사용하던 프로젝트는 구현을 유지하고 `SW_ICLOUD_ENABLE`을 추가해야 합니다. 심볼이 없으면 로컬 저장을 사용합니다.
 
 로컬 대체 저장은 다른 기기로 동기화되지 않습니다. 실제 클라우드 연결과 플랫폼 빌드는 각각의 프로젝트에서 확인해야 합니다.

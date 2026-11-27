@@ -2,6 +2,13 @@
 
 [한국어](CHANGELOG.ko.md) | [English](CHANGELOG.md)
 
+## [v1.5.1] - 2026-11-27
+
+- `SW_GOOGLEPLAY_ENABLE`을 켜면 Android 빌드에서 `GooglePlayGames`를 찾지 못해 컴파일이 깨지던 문제를 고쳤습니다. `SWUtils.Runtime`이 Google Play Games 플러그인의 `Google.Play.Games` 어셈블리를 참조합니다.
+- `SWCloud.SignIn`(콜백)과 `SignInAsync`를 추가했습니다. 설정의 로그인 버튼처럼 플레이어가 직접 로그인을 요청할 때 Google Play Games 로그인 창을 띄웁니다. 앱을 켤 때 `Init`의 자동 로그인이 실패했거나 아직 `Init` 전이어도 다시 시도할 수 있습니다. 다른 플랫폼은 `Init` 결과를 돌려줍니다.
+- `SWCloud.AuthenticationChanged` 이벤트를 추가했습니다. `Init`과 `SignIn`에서 로그인 상태가 바뀌면 새 상태로 알립니다. 로그인한 뒤 `SWSaveDataManager.LoadAll`을 다시 부르면 클라우드와 다시 맞춥니다.
+- Google Play Games 플랫폼을 한 번만 켭니다(`Init`과 `SignIn` 중 먼저 부른 쪽).
+
 ## [v1.5.0] - 2026-11-13
 
 - `SWSaveDataManager.LoadAll`(cloudFirst)이 클라우드 사본을 비교 없이 기기 저장 위에 덮어써, 아직 올리지 않은 진행(오프라인 플레이, 마지막 백업 뒤 저장)이 사라지던 문제를 고쳤습니다. 클라우드 SDK가 없는 편집기에서도 마지막 백업(로컬 대체 저장)이 최신 저장을 덮어썼습니다.

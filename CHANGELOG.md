@@ -2,6 +2,13 @@
 
 [한국어](CHANGELOG.ko.md) | [English](CHANGELOG.md)
 
+## [v1.5.1] - 2026-11-27
+
+- Fixed Android builds failing to compile with `GooglePlayGames` not found when `SW_GOOGLEPLAY_ENABLE` is on. `SWUtils.Runtime` now references the Google Play Games plugin assembly `Google.Play.Games`.
+- Added `SWCloud.SignIn` (callback) and `SignInAsync`. They open the Google Play Games sign-in screen when the player asks to sign in, such as from a sign-in button in settings. They can retry after the automatic sign-in in `Init` failed or before `Init` runs. Other platforms return the `Init` result.
+- Added the `SWCloud.AuthenticationChanged` event. It reports the new state when `Init` or `SignIn` changes the sign-in state. Call `SWSaveDataManager.LoadAll` again after signing in to sync with the cloud again.
+- The Google Play Games platform is activated only once (by whichever of `Init` and `SignIn` runs first).
+
 ## [v1.5.0] - 2026-11-13
 
 - Fixed `SWSaveDataManager.LoadAll` (cloudFirst) overwriting the device save with the cloud copy without comparing them, which lost progress that had not been uploaded yet (offline play, saves after the last backup). Even in the Editor without a cloud SDK, the last backup (local fallback) overwrote the newest save.

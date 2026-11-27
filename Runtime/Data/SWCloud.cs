@@ -39,6 +39,10 @@ namespace SW.Data
         private static bool isInitialized;
         /// <summary>인증 완료 여부.</summary>
         private static bool isAuthenticated;
+#if UNITY_ANDROID && SW_GOOGLEPLAY_ENABLE && !UNITY_EDITOR
+        /// <summary>Google Play Games 플랫폼을 켰는지 여부.</summary>
+        private static bool isPlayGamesActivated;
+#endif
 
         /// <summary>
         /// 편집기에서 로컬 대체 저장을 실제 클라우드처럼 다룹니다. SWSaveDataManager의 클라우드 비교·충돌 흐름을 편집기에서 확인할 때만 켭니다.
@@ -112,6 +116,14 @@ namespace SW.Data
         }
         #endregion // 프로퍼티
 
+        #region 이벤트
+        /// <summary>
+        /// 로그인 상태가 바뀌었을 때 알립니다(Init의 자동 로그인, SignIn의 수동 로그인). 값은 새 로그인 상태입니다.
+        /// 게임은 이때 설정 화면의 연결 표시를 바꾸거나 LoadAll로 클라우드와 다시 맞춥니다.
+        /// </summary>
+        public static event Action<bool> AuthenticationChanged;
+        #endregion // 이벤트
+
         #region iOS 네이티브 바인딩
 #if UNITY_IOS && SW_ICLOUD_ENABLE && !UNITY_EDITOR
         [DllImport("__Internal")]
@@ -179,23 +191,23 @@ namespace SW.Data
             }
 
 #if UNITY_ANDROID && SW_GOOGLEPLAY_ENABLE && !UNITY_EDITOR
-            PlayGamesPlatform.Activate();
+            ActivatePlayGames();
             PlayGamesPlatform.Instance.Authenticate((status) =>
             {
-                isAuthenticated = (status == SignInStatus.Success);
                 isInitialized = true;
                 SWLog.Log($"[SWCloud] GPGS 인증 결과: {status}");
+                SetAuthenticated(status == SignInStatus.Success);
                 onComplete?.Invoke(isAuthenticated);
             });
 #elif UNITY_IOS && SW_ICLOUD_ENABLE && !UNITY_EDITOR
             _ForceSynciCloudData();
-            isAuthenticated = true;
             isInitialized = true;
+            SetAuthenticated(true);
             SWLog.Log("[SWCloud] iCloud 초기화 완료");
             onComplete?.Invoke(true);
 #elif (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX || UNITY_STANDALONE_LINUX) && SW_STEAMWORKS_NET && !UNITY_EDITOR
-            isAuthenticated = SteamManager.Initialized;
             isInitialized = true;
+            SetAuthenticated(SteamManager.Initialized);
             SWLog.Log($"[SWCloud] Steam 초기화 상태: {isAuthenticated}");
             onComplete?.Invoke(isAuthenticated);
 #else
@@ -216,6 +228,72 @@ namespace SW.Data
             Init(success => taskCompletionSource.SetResult(success));
             return taskCompletionSource.Task;
         }
+
+        /// <summary>
+        /// 플레이어가 직접 로그인을 요청했을 때(설정의 로그인 버튼 등) 로그인 창을 띄웁니다. (콜백)
+        /// Google Play Games에서는 Init의 자동 로그인이 실패했거나 아직 Init 전이어도 다시 시도할 수 있습니다.
+        /// 이미 로그인했으면 창 없이 바로 true입니다. 다른 플랫폼은 Init 결과를 그대로 돌려줍니다.
+        /// </summary>
+        /// <param name="onComplete">완료 콜백 (로그인 여부)</param>
+        public static void SignIn(Action<bool> onComplete = null)
+        {
+#if UNITY_ANDROID && SW_GOOGLEPLAY_ENABLE && !UNITY_EDITOR
+            if (isAuthenticated)
+            {
+                onComplete?.Invoke(true);
+                return;
+            }
+
+            ActivatePlayGames();
+            PlayGamesPlatform.Instance.ManuallyAuthenticate((status) =>
+            {
+                isInitialized = true;
+                SWLog.Log($"[SWCloud] GPGS 수동 로그인 결과: {status}");
+                SetAuthenticated(status == SignInStatus.Success);
+                onComplete?.Invoke(isAuthenticated);
+            });
+#else
+            Init(_ => onComplete?.Invoke(IsAvailable));
+#endif
+        }
+
+        /// <summary>
+        /// 플레이어가 직접 로그인을 요청했을 때 로그인 창을 띄웁니다. (비동기)
+        /// </summary>
+        /// <returns>로그인 여부</returns>
+        public static Task<bool> SignInAsync()
+        {
+            var taskCompletionSource = new TaskCompletionSource<bool>();
+            SignIn(success => taskCompletionSource.SetResult(success));
+            return taskCompletionSource.Task;
+        }
+
+        /// <summary>로그인 상태를 바꾸고, 값이 달라졌으면 AuthenticationChanged로 알립니다.</summary>
+        /// <param name="authenticated">새 로그인 상태</param>
+        private static void SetAuthenticated(bool authenticated)
+        {
+            if (isAuthenticated == authenticated)
+            {
+                return;
+            }
+
+            isAuthenticated = authenticated;
+            AuthenticationChanged?.Invoke(authenticated);
+        }
+
+#if UNITY_ANDROID && SW_GOOGLEPLAY_ENABLE && !UNITY_EDITOR
+        /// <summary>Google Play Games 플랫폼을 한 번만 켭니다. Init과 SignIn 중 먼저 부른 쪽에서 켭니다.</summary>
+        private static void ActivatePlayGames()
+        {
+            if (isPlayGamesActivated)
+            {
+                return;
+            }
+
+            PlayGamesPlatform.Activate();
+            isPlayGamesActivated = true;
+        }
+#endif
         #endregion // 초기화
 
         #region 저장

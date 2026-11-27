@@ -3,7 +3,8 @@
     "rootNamespace": "",
     "references": [
         "Unity.TextMeshPro",
-        "Unity.ugui"
+        "Unity.ugui",
+        "Google.Play.Games"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
