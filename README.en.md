@@ -1,4 +1,4 @@
-# SWUtils 1.4.9
+# SWUtils 1.5.1
 
 [한국어](README.md) | [English](README.en.md)
 
@@ -13,10 +13,10 @@ Open `SWTools > SWUtils Data Editor` to browse ScriptableObjects with categories
 In Unity Package Manager, choose `+ > Add package from git URL...` and enter the release tag:
 
 ```text
-https://github.com/LAVINSE/SWUtils.git#v1.4.9
+https://github.com/LAVINSE/SWUtils.git#v1.5.1
 ```
 
-The URL above requires the `v1.4.9` tag in the remote repository. Before the tag is published, use `+ > Add package from disk...` and select the local `package.json`. To fetch development code, specify the branch or commit you need. See the [version history](CHANGELOG.md).
+The URL above requires the `v1.5.1` tag in the remote repository. Before the tag is published, use `+ > Add package from disk...` and select the local `package.json`. To fetch development code, specify the branch or commit you need. See the [version history](CHANGELOG.md).
 
 Required packages and modules are declared in `package.json`: Localization, TextMeshPro included in Unity UI 2.0, Audio, Android JNI, IMGUI, JSON Serialize, Physics and Physics 2D. Input System support is optional and uses the package already installed in your project.
 
@@ -280,7 +280,7 @@ Provides save data, PlayerPrefs, encryption, and cloud save features.
 - `SWPlayerPrefs`: A PlayerPrefs wrapper with slot selection, encryption, and JSON import and export.
 - `SWPlayerPrefsSettings`: A settings asset that stores project-specific salt and initialization-vector salt values.
 - `SWSaveDataManager`: Saves and loads multiple data types in a file. `LoadAll` (cloudFirst) compares the device and the cloud, asks `ConflictHandler` when both changed, and encrypts files by default (`EncryptFiles`).
-- `SWCloud`: A unified entry point for Google Play Games, iCloud, Steamworks.NET, and local fallback saves.
+- `SWCloud`: A unified entry point for Google Play Games, iCloud, Steamworks.NET, and local fallback saves. `Init` signs in automatically; `SignIn` (or `SignInAsync`) opens the Google Play Games sign-in when the player asks, and `AuthenticationChanged` reports sign-in changes.
 - `SWEncrypt<T>`: Stores `int`, `long`, `float`, `double`, `bool`, and `string` values as encrypted PlayerPrefs data.
 - `SWSaveSlot`: Provides default save-slot constants.
 

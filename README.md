@@ -1,4 +1,4 @@
-# SWUtils 1.4.9
+# SWUtils 1.5.1
 
 [한국어](README.md) | [English](README.en.md)
 
@@ -13,10 +13,10 @@ Unity 6용 공통 런타임과 편집기 도구 모음입니다. 저장 슬롯, 
 Unity Package Manager에서 `+ > Add package from git URL...`을 선택하고 배포 태그를 입력합니다.
 
 ```text
-https://github.com/LAVINSE/SWUtils.git#v1.4.9
+https://github.com/LAVINSE/SWUtils.git#v1.5.1
 ```
 
-위 주소는 원격 저장소에 `v1.4.9` 태그가 등록된 후 사용할 수 있습니다. 태그 등록 전에는 `+ > Add package from disk...`에서 로컬 `package.json`을 선택합니다. 개발 중인 코드를 받을 때는 원하는 브랜치 또는 커밋을 지정합니다. [버전별 변경 기록](CHANGELOG.ko.md)을 확인하세요.
+위 주소는 원격 저장소에 `v1.5.1` 태그가 등록된 후 사용할 수 있습니다. 태그 등록 전에는 `+ > Add package from disk...`에서 로컬 `package.json`을 선택합니다. 개발 중인 코드를 받을 때는 원하는 브랜치 또는 커밋을 지정합니다. [버전별 변경 기록](CHANGELOG.ko.md)을 확인하세요.
 
 필수 패키지와 모듈은 `package.json`으로 연결됩니다. Localization, Unity UI 2.0에 포함된 TextMeshPro, Audio, Android JNI, IMGUI, JSON Serialize, Physics, Physics 2D를 사용합니다. Input System은 프로젝트에 설치되어 있을 때 선택적으로 사용합니다.
 
@@ -209,7 +209,7 @@ SWPlayerPrefs.Save();
 
 `SWCloud`는 Google Play Games, Steam Cloud, 프로젝트에서 제공하는 iCloud 연결과 로컬 대체 저장을 제공합니다. 실제 연동에는 해당 라이브러리·인증·정의 심볼이 필요합니다. 파일과 PlayerPrefs를 함께 다루는 복원의 범위와 이전 캐시 호환은 [저장·실행 규칙](Documentation~/Reliability.ko.md)에 설명되어 있습니다.
 
-`SWSaveDataManager.LoadAll`(cloudFirst)은 기기와 클라우드를 비교해 맞는 쪽을 씁니다. 둘 다 바뀌어 고를 수 없으면 `ConflictHandler`로 게임에 묻고, 처리기가 없으면 기기 저장을 유지합니다. 저장 파일과 클라우드 백업은 기본으로 암호화합니다(`EncryptFiles`).
+앱을 켤 때 `Init`이 자동으로 로그인하고, 설정의 로그인 버튼처럼 플레이어가 직접 로그인할 때는 `SWCloud.SignIn`(또는 `SignInAsync`)으로 Google Play Games 로그인 창을 띄웁니다. 로그인 상태가 바뀌면 `SWCloud.AuthenticationChanged`로 알립니다. `SWSaveDataManager.LoadAll`(cloudFirst)은 기기와 클라우드를 비교해 맞는 쪽을 씁니다. 둘 다 바뀌어 고를 수 없으면 `ConflictHandler`로 게임에 묻고, 처리기가 없으면 기기 저장을 유지합니다. 저장 파일과 클라우드 백업은 기본으로 암호화합니다(`EncryptFiles`).
 
 ```csharp
 SWSaveDataManager.ConflictHandler = conflict =>
